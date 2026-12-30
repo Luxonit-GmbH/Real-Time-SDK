@@ -9,6 +9,34 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
+## [unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.0.0...unreleased)
+
+> 2026-12-30
+
+
+
+### Changes
+
+
+
+- Do not publish Mockito as a runtime dependency ([#5](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/5))
+
+
+
+- update changelog ([#4](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/4))
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## [v1.0.0](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v0.0.0...v1.0.0)
 
 > 2026-12-30
