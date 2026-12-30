@@ -1,0 +1,35 @@
+# CHANGELOG
+
+This changelog records changes made in the Luxonit fork of the LSEG Real-Time SDK.
+It is maintained as a prominent notice of modifications for this Apache License 2.0 distribution.
+Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
+
+
+
+
+
+
+## [unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v0.0.0...unreleased)
+
+> 2026-12-30
+
+
+
+### Changes
+
+
+
+- Add GitHub Actions and Luxonit publishing ([#1](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/1))
+
+
+
+
+
+
+
+
+
+
+
+
+
