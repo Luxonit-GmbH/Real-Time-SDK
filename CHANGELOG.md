@@ -9,13 +9,21 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
-## [unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.0.1...unreleased)
+## [v1.1.0](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.0.1...v1.1.0)
 
 > 2026-12-30
 
 
 
 ### Changes
+
+
+
+- Add CLAUDE.md ([#11](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/11))
+
+
+
+- Keep the changelog correct after the upgrade to L2 ([#10](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/10))
 
 
 
