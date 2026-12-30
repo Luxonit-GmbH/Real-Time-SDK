@@ -37,6 +37,11 @@ if (mavenRepositoryUrl && !mavenGroupId) {
 	throw new GradleException('MAVEN_REPOSITORY_URL is set without MAVEN_GROUP_ID, for example com.luxonit.refinitiv')
 }
 
+// The upstream switch for publishing. Without it Eta/ValueAdd lists Mockito as a runtime dependency.
+if (mavenGroupId) {
+	ext.mavencentral = true
+}
+
 def luxonitDist = tasks.register('luxonitDist', Sync) {
 	group = 'Distribution'
 	description = 'Collects the jars and POMs of all published modules in build/luxonit-dist.'
