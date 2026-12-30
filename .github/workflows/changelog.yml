@@ -61,11 +61,28 @@ jobs:
             exit 1
           fi
 
+          # A rebase of master to a new upstream release disconnects it from our last release. The changelog would then
+          # list all upstream commits, and our released ones again. Connect the two, only here and only for git-chglog,
+          # with one entry for the upgrade in between.
+          # Arguments: our last release, the new upstream release, the first commit on master that is not in our release.
+          connect() {
+            local date upgrade
+            date=$(git log -1 --format=%cI "$1")
+            upgrade=$(GIT_AUTHOR_DATE="${date}" GIT_COMMITTER_DATE="${date}" \
+              git -c user.name=changelog -c user.email=changelog@localhost \
+              commit-tree "$1^{tree}" -p "$1" -m "Upgrade to $2")
+            git replace --graft "$3" "${upgrade}"
+          }
+          connect v1.0.1 Real-Time-SDK-2.4.1.L2 67c7177c23c1ee7609c8fdbc094ca0647b3da901
+
           if [[ -n "${TAG_VERSION}" ]]; then
             git-chglog --config .chglog/config.yml -o CHANGELOG.md
           else
             git-chglog --config .chglog/config.yml --next-tag unreleased -o CHANGELOG.md
           fi
+
+          # The next step must see the real history.
+          git replace --list | xargs git replace --delete
 
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8.1.0
