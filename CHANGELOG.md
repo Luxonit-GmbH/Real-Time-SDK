@@ -19,11 +19,19 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
+- update changelog ([#9](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/9))
+
+
+
 - Simplify merging the changelog pull request ([#8](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/8))
 
 
 
 - update changelog ([#7](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/7))
+
+
+
+- Upgrade to Real-Time-SDK-2.4.1.L2
 
 
 
