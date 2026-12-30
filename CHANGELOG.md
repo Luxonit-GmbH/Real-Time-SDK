@@ -9,7 +9,7 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
-## [unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v0.0.0...unreleased)
+## [v1.0.0](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v0.0.0...v1.0.0)
 
 > 2026-12-30
 
