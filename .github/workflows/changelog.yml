@@ -70,7 +70,13 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v8.1.0
         with:
-          commit-message: update changelog
+          # The default author is the user who started the run. A squash would add them as co-author.
+          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+          # GitHub copies the last line into the squash commit. The Java CI has nothing to test there.
+          commit-message: |-
+            update changelog
+
+            [skip ci]
           title: Update CHANGELOG
           body: |
             Update CHANGELOG.md after a merge to master or a published release.
