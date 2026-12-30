@@ -9,6 +9,34 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
+## [unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.0.1...unreleased)
+
+> 2026-12-30
+
+
+
+### Changes
+
+
+
+- Simplify merging the changelog pull request ([#8](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/8))
+
+
+
+- update changelog ([#7](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/7))
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## [v1.0.1](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.0.0...v1.0.1)
 
 > 2026-12-30
