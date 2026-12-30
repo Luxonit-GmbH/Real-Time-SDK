@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `gradle.yml` (Java CI) | push to any branch, pull request to `master` | snapshot, for example `3.10.1.0-my-branch-SNAPSHOT` |
 | `release.yml` (Java Release) | published GitHub release with a `v*` tag | release, for example tag `v1.0.0` gives `1.0.0` |
-| `changelog.yml` | merge to `master`, published release | pull request that updates `CHANGELOG.md` |
+| `changelog.yml` | push to `master`, published release | pull request that updates `CHANGELOG.md` |
 | `java-test.yml` | called by the first two | test reports |
 
 The snapshot version starts with `ext.SpecificationVersion` from `Java/build.gradle`.
@@ -19,6 +19,7 @@ Luxonit releases have their own version numbers, starting with `v1.0.0`. The jar
 for example `3.10.1.0`, which is also what the SDK reports at runtime.
 
 To take over a new upstream release, merge its tag, for example `git merge Real-Time-SDK-2.4.1.L2`.
+Use **Create a merge commit** for that pull request, a squash would lose the link to the upstream history. Squash all others.
 Do not use **Sync fork** on GitHub: it merges whatever is on the upstream `master`, released or not.
 
 ## Secrets
