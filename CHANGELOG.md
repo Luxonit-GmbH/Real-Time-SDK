@@ -6,6 +6,47 @@ Upstream project: <https://github.com/Refinitiv/Real-Time-SDK>
 
 
 
+## [Unreleased](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.1.1...HEAD)
+
+### Unreleased Changes
+
+
+
+- update changelog ([#12](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/12))
+
+
+
+
+
+
+
+
+
+
+
+
+
+## [v1.1.1](https://github.com/Luxonit-GmbH/Real-Time-SDK/compare/v1.1.0...v1.1.1)
+
+> 2026-12-31
+
+
+
+### Changes
+
+
+
+- Fix lost, stuck and wrongly counted item requests in the ETA Java watchlist ([#13](https://github.com/Luxonit-GmbH/Real-Time-SDK/issues/13))
+
+
+
+
+
+
+
+
+
+
 
 
 
