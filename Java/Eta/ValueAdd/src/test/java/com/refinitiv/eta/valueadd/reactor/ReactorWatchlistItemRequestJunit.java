@@ -10,7 +10,9 @@ package com.refinitiv.eta.valueadd.reactor;
 
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -472,6 +474,83 @@ public class ReactorWatchlistItemRequestJunit
         refresh("B");
         run(1500);
         assertEquals(asList("REFRESH 5", "STATUS 6", "REFRESH 6", "ACK 5"), consumerReceived());
+    }
+
+    @Test
+    public void oneTimerForAllRequests()
+    {
+        open(LONG_TIMEOUT);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B", "REQUEST C", "REQUEST D"), providerReceived());
+        assertEquals(1, consumer.reactorChannel().reactor()._worker._timerEventQueue.size());
+    }
+
+    @Test
+    public void requestTimeoutsOneAfterAnother()
+    {
+        open(1500);
+        request(5, "A");
+        run(500);
+        request(6, "B");
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+
+        run(800);
+        assertEquals(asList("STATUS 5"), consumerReceived());
+        run(700);
+        assertEquals(asList("STATUS 6"), consumerReceived());
+    }
+
+    @Test
+    public void postAckTimeoutAfterExceptionInCallback()
+    {
+        open(LONG_TIMEOUT, 1000, -1);
+        request(5, "A");
+        refresh("A");
+        request(6, "B");
+        refresh("B");
+        post(5);
+        post(6);
+        inCallback.put("ACK 5", () -> { throw new IllegalStateException("Thrown by the test"); });
+        try
+        {
+            run(1500);
+            fail("No post ACK timeout");
+        }
+        catch (IllegalStateException e)
+        {
+            assertEquals("Thrown by the test", e.getMessage());
+        }
+
+        consumerReactor._selector.selectedKeys().clear(); // TestReactor waits for newly selected keys
+        run(700);
+        assertTrue(consumerReceived().contains("ACK 6"));
+    }
+
+    @Test
+    public void requestTimeoutWithWatchlistFromPool()
+    {
+        while (ReactorFactory._watchlistPool.poll() != null) { } // so that the second connection gets the watchlist of the first one
+        open(1000);
+        Watchlist watchlist = consumer.reactorChannel().watchlist();
+        TestReactorComponent.closeSession(consumer, provider);
+        tearDown();
+
+        open(1000);
+        assertSame(watchlist, consumer.reactorChannel().watchlist());
+        request(5, "A");
+        run(1200);
+        assertEquals(asList("STATUS 5"), consumerReceived());
+    }
+
+    @Test
+    public void postAckTimeoutBeforeRequestTimeout()
+    {
+        open(LONG_TIMEOUT, 1000, -1);
+        request(5, "A");
+        refresh("A");
+        post(5);
+        run(1200);
+        assertEquals(asList("REFRESH 5", "ACK 5"), consumerReceived());
     }
 
     /* ---------- OpenWindow of the service ---------- */
