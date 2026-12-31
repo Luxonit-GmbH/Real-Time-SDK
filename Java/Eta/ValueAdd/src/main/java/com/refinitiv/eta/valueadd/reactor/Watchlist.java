@@ -41,6 +41,9 @@ class Watchlist extends VaNode
     DecodeIterator _dIter = CodecFactory.createDecodeIterator();
     // queue to track stream timeouts, the next one to expire comes first
     PriorityQueue<StreamTimeout> _streamTimeoutQueue = new PriorityQueue<>();
+    // The worker has only one timer for all of them. It checks all its timers for each event, which is slow if there are many.
+    boolean _isTimerRunning;
+    long _timerExpireTime;
     // encode iterator instance for use in WlStreams
     EncodeIterator _streamEncodeIterator = CodecFactory.createEncodeIterator();
 
@@ -387,16 +390,28 @@ class Watchlist extends VaNode
         // Handle all stream timeouts which have expired. This does not depend on the stream for which the timer event
         // was started, that one may already be closed.
         long currentTime = System.nanoTime();
+        int timerRet = ReactorReturnCodes.SUCCESS;
         StreamTimeout streamTimeout;
-        while (ret == ReactorReturnCodes.SUCCESS &&
-                (streamTimeout = _streamTimeoutQueue.peek()) != null && streamTimeout._expireTime - currentTime <= 0)
+        try
         {
-            _streamTimeoutQueue.poll();
-            if (streamTimeout.isStreamInUse())
-                ret = streamTimeout._wlStream.timeout(errorInfo);
+            while (ret == ReactorReturnCodes.SUCCESS &&
+                    (streamTimeout = _streamTimeoutQueue.peek()) != null && streamTimeout._expireTime - currentTime <= 0)
+            {
+                _streamTimeoutQueue.poll();
+                if (streamTimeout.isStreamInUse())
+                    ret = streamTimeout._wlStream.timeout(errorInfo);
+            }
+        }
+        finally
+        {
+            // Also after an exception of the application, no other timer event would come. The event may be the one of an
+            // earlier timer, then the last one is still running.
+            if (_timerExpireTime - currentTime <= 0)
+                _isTimerRunning = false;
+            timerRet = startNextTimer(errorInfo);
         }
         
-        return ret;
+        return ret != ReactorReturnCodes.SUCCESS ? ret : timerRet;
     }
 
     /* A point in time at which a stream has to check its timeouts. */
@@ -552,7 +567,18 @@ class Watchlist extends VaNode
     /* Starts a watchlist timer. */
     int startWatchlistTimer(long expireTime, WlStream wlStream, ReactorErrorInfo errorInfo)
     {
-        if (!_reactor.sendWorkerEvent(WorkerEventTypes.START_WATCHLIST_TIMER, _reactorChannel, expireTime))
+        _streamTimeoutQueue.add(new StreamTimeout(expireTime, wlStream));
+        return startNextTimer(errorInfo);
+    }
+
+    /* Starts a timer for the next timeout, unless the running timer expires before it. */
+    int startNextTimer(ReactorErrorInfo errorInfo)
+    {
+        StreamTimeout next = _streamTimeoutQueue.peek();
+        if (next == null || (_isTimerRunning && _timerExpireTime - next._expireTime <= 0))
+            return ReactorReturnCodes.SUCCESS;
+
+        if (!_reactor.sendWorkerEvent(WorkerEventTypes.START_WATCHLIST_TIMER, _reactorChannel, next._expireTime))
         {
             // _reactor.sendWorkerEvent() failed, send channel down
             _reactor.sendWorkerEvent(WorkerEventTypes.CHANNEL_DOWN, _reactorChannel);
@@ -566,7 +592,8 @@ class Watchlist extends VaNode
                               "_reactor.sendWorkerEvent() failed");
         }
         
-        _streamTimeoutQueue.add(new StreamTimeout(expireTime, wlStream));
+        _isTimerRunning = true;
+        _timerExpireTime = next._expireTime;
     
         return ReactorReturnCodes.SUCCESS;
     }
@@ -754,6 +781,7 @@ class Watchlist extends VaNode
         _tempMsg.clear();
         _tempWlInteger.clear();
         _streamTimeoutQueue.clear();
+        _isTimerRunning = false;
         _streamIdtoWlRequestTable.clear();
         _streamIdtoWlStreamTable.clear();
         _reactorChannelInfo.clear();
