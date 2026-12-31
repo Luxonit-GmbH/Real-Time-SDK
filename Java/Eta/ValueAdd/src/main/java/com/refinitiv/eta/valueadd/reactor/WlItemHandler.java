@@ -1612,6 +1612,13 @@ class WlItemHandler implements WlHandler
     {
         boolean ret = true;
         
+        // our own maximum, whether or not the service provides a window
+        int maxOpenWindow = _watchlist.watchlistOptions().maxOpenWindow();
+        if (maxOpenWindow > 0 && wlService.numOutstandingRequests() >= maxOpenWindow)
+        {
+            return false;
+        }
+
         if (_watchlist.watchlistOptions().obeyOpenWindow() &&
             wlService.rdmService().checkHasLoad() && wlService.rdmService().load().checkHasOpenWindow())
         {

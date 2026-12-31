@@ -1954,6 +1954,7 @@ class ChannelCallbackClient<T> implements ReactorChannelEventCallback
 		watchlistOptions.enableWatchlist(true);
 		watchlistOptions.itemCountHint(_baseImpl.activeConfig().itemCountHint);
 		watchlistOptions.obeyOpenWindow(_baseImpl.activeConfig().obeyOpenWindow > 0);
+		watchlistOptions.maxOpenWindow(_baseImpl.activeConfig().maxOpenWindow);
 		watchlistOptions.postAckTimeout(_baseImpl.activeConfig().postAckTimeout);
 		watchlistOptions.requestTimeout(_baseImpl.activeConfig().requestTimeout);
 		watchlistOptions.maxOutstandingPosts(_baseImpl.activeConfig().maxOutstandingPosts);

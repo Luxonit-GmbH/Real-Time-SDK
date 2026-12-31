@@ -246,6 +246,12 @@
                             </xs:complexType>
                           </xs:element>
 
+                          <xs:element name="MaxOpenWindow" minOccurs="0" maxOccurs="1">
+                            <xs:complexType>
+                              <xs:attribute name="value" type="xs:unsignedInt" use="required" />
+                            </xs:complexType>
+                          </xs:element>
+
                           <xs:element name="MaxOutstandingPosts" minOccurs="0" maxOccurs="1">
                             <xs:complexType>
                               <xs:attribute name="value" type="xs:unsignedInt" use="required" />

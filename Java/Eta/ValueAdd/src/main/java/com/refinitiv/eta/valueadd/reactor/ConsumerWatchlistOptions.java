@@ -18,6 +18,7 @@ public class ConsumerWatchlistOptions
     private ReactorChannelEventCallback _channelOpenCallback;
     private int _itemCountHint;
     private boolean _obeyOpenWindow = true;
+    private int _maxOpenWindow = 0;
     private int  _maxOutstandingPosts = 100000;
     private int _postAckTimeout = 15000;
     private int _requestTimeout = 15000; 
@@ -121,6 +122,32 @@ public class ConsumerWatchlistOptions
     }
 
     /**
+     * Maximum number of item requests per service that may be outstanding at the same time, 0 for no maximum.
+     * Further requests wait until the provider has answered one of them, or until one of them has timed out.
+     * This also applies if {@link #obeyOpenWindow()} is false. If it is true and the service provides an OpenWindow,
+     * the smaller of the two is used. Dictionary requests are not limited. Each connection has its own maximum.
+     *
+     * @return the max open window
+     */
+    public int maxOpenWindow()
+    {
+        return _maxOpenWindow;
+    }
+
+    /**
+     * Maximum number of item requests per service that may be outstanding at the same time, 0 for no maximum.
+     * Further requests wait until the provider has answered one of them, or until one of them has timed out.
+     * This also applies if {@link #obeyOpenWindow()} is false. If it is true and the service provides an OpenWindow,
+     * the smaller of the two is used. Dictionary requests are not limited. Each connection has its own maximum.
+     *
+     * @param maxOpenWindow the max open window
+     */
+    public void maxOpenWindow(int maxOpenWindow)
+    {
+        _maxOpenWindow = maxOpenWindow;
+    }
+
+    /**
      * Sets the maximum number of on-stream post acknowledgments that may be outstanding for the channel.
      * 
      * @return the max outstanding posts
@@ -190,6 +217,7 @@ public class ConsumerWatchlistOptions
         _channelOpenCallback = null;
         _itemCountHint = 0;
         _obeyOpenWindow = true;
+        _maxOpenWindow = 0;
         _maxOutstandingPosts = 100000;
         _postAckTimeout = 15000;
         _requestTimeout = 15000;
@@ -204,6 +232,7 @@ public class ConsumerWatchlistOptions
         _channelOpenCallback = watchlistOptions.channelOpenCallback();
         _itemCountHint = watchlistOptions.itemCountHint();
         _obeyOpenWindow = watchlistOptions.obeyOpenWindow();
+        _maxOpenWindow = watchlistOptions.maxOpenWindow();
         _maxOutstandingPosts = watchlistOptions.maxOutstandingPosts();
         _postAckTimeout = watchlistOptions.postAckTimeout();
         _requestTimeout = watchlistOptions.requestTimeout();
