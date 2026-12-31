@@ -46,6 +46,7 @@ abstract class ActiveConfig extends BaseConfig
 	final static boolean DEFAULT_INCLUDE_DATE_IN_LOGGER_OUTPUT	= false;
 	final static String DEFAULT_INTERFACE_NAME					= "" ;
 	final static int DEFAULT_LOGIN_REQUEST_TIMEOUT              = 45000;
+	final static int DEFAULT_MAX_OPEN_WINDOW					= 0;
 	final static int DEFAULT_MAX_OUTSTANDING_POSTS				= 100000;
 	final static boolean DEFAULT_MSGKEYINUPDATES				= true;
 	final static int DEFAULT_OBEY_OPEN_WINDOW					= 1;
@@ -114,6 +115,7 @@ abstract class ActiveConfig extends BaseConfig
 	final static int PROXY_DOMAIN_CONFIG_BY_FUNCTION_CALL 		= 0x80; /*!< Indicates that tunneling proxy domain set though EMA interface function calls for HTTP/ENCRYPTED connection type*/
 
 	int						obeyOpenWindow;
+	int						maxOpenWindow;
 	int						postAckTimeout;
 	int						maxOutstandingPosts;
 	int						loginRequestTimeOut;
@@ -162,6 +164,7 @@ abstract class ActiveConfig extends BaseConfig
 		super();
 		
 		 obeyOpenWindow = DEFAULT_OBEY_OPEN_WINDOW;
+		 maxOpenWindow = DEFAULT_MAX_OPEN_WINDOW;
 		 postAckTimeout = DEFAULT_POST_ACK_TIMEOUT;
 		 maxOutstandingPosts = DEFAULT_MAX_OUTSTANDING_POSTS;
 		 loginRequestTimeOut = DEFAULT_LOGIN_REQUEST_TIMEOUT;
@@ -202,6 +205,7 @@ abstract class ActiveConfig extends BaseConfig
 		super.clear();
 		
 		obeyOpenWindow = DEFAULT_OBEY_OPEN_WINDOW;
+		maxOpenWindow = DEFAULT_MAX_OPEN_WINDOW;
 		postAckTimeout = DEFAULT_POST_ACK_TIMEOUT;
 		maxOutstandingPosts = DEFAULT_MAX_OUTSTANDING_POSTS;
 		loginRequestTimeOut = DEFAULT_LOGIN_REQUEST_TIMEOUT;
@@ -245,6 +249,7 @@ abstract class ActiveConfig extends BaseConfig
 	{
 		super.configTrace();
 		traceStr.append("\n\t obeyOpenWindow: ").append(obeyOpenWindow) 
+		.append("\n\t maxOpenWindow: ").append(maxOpenWindow) 
 		.append("\n\t postAckTimeout: ").append(postAckTimeout) 
 		.append("\n\t maxOutstandingPosts: ").append(maxOutstandingPosts) 
 		.append("\n\t userDispatch: ").append(userDispatch) 

@@ -1410,6 +1410,11 @@ class ProgrammaticConfigure
 												if (eentry.intValue() >= 0)
 													((ActiveConfig)activeConfig).obeyOpenWindow = convertToInt(eentry.intValue());
 											}
+											else if ( eentry.name().equals("MaxOpenWindow"))
+											{
+												if (eentry.intValue() >= 0)
+													((ActiveConfig)activeConfig).maxOpenWindow = convertToInt(eentry.intValue());
+											}
 											else if ( eentry.name().equals("PostAckTimeout"))
 											{
 												if (eentry.intValue() >= 0)

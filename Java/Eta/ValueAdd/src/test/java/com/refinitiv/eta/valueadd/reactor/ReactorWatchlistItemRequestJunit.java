@@ -23,6 +23,7 @@ import org.junit.After;
 import org.junit.Test;
 
 import com.refinitiv.eta.codec.*;
+import com.refinitiv.eta.rdm.Dictionary;
 import com.refinitiv.eta.rdm.DomainTypes;
 import com.refinitiv.eta.rdm.ElementNames;
 import com.refinitiv.eta.rdm.ViewTypes;
@@ -47,6 +48,8 @@ public class ReactorWatchlistItemRequestJunit
     private Provider provider;
     private String serviceName = Provider.defaultService().info().serviceName().toString();
     private boolean isPrivate;
+    private boolean obeyOpenWindow = true;
+    private int maxOpenWindow;
 
     /** What was received since the last check, for example "REQUEST A" by the provider and "REFRESH 5" by the consumer. */
     private final List<String> providerReceived = new ArrayList<>();
@@ -81,6 +84,8 @@ public class ReactorWatchlistItemRequestJunit
     @After
     public void tearDown()
     {
+        if (consumerReactor == null)
+            return;
         consumerReactor.close();
         providerReactor.close();
     }
@@ -631,6 +636,157 @@ public class ReactorWatchlistItemRequestJunit
         assertEquals(asList("REQUEST A"), providerReceived());
     }
 
+    /* ---------- Maximum number of outstanding requests set by the consumer ---------- */
+
+    @Test
+    public void maxOpenWindowWithoutWindowOfService()
+    {
+        maxOpenWindow = 2;
+        open(LONG_TIMEOUT);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+
+        refresh("B");
+        assertEquals(asList("REQUEST C"), providerReceived());
+        status("A", StreamStates.CLOSED);
+        assertEquals(asList("REQUEST D"), providerReceived());
+        assertEquals(2, service().numOutstandingRequests());
+    }
+
+    @Test
+    public void maxOpenWindowWithLargerWindowOfService()
+    {
+        maxOpenWindow = 2;
+        open(LONG_TIMEOUT, LONG_TIMEOUT, 3);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+
+        window(100);
+        assertEquals(NOTHING, providerReceived());
+        refresh("A");
+        assertEquals(asList("REQUEST C"), providerReceived());
+    }
+
+    @Test
+    public void maxOpenWindowWithSmallerWindowOfService()
+    {
+        maxOpenWindow = 2;
+        open(LONG_TIMEOUT, LONG_TIMEOUT, 1);
+        requestFourItems();
+        assertEquals(asList("REQUEST A"), providerReceived());
+
+        window(4);
+        assertEquals(asList("REQUEST B"), providerReceived());
+        window(0);
+        refresh("A");
+        refresh("B");
+        assertEquals(NOTHING, providerReceived());
+    }
+
+    @Test
+    public void maxOpenWindowWithoutObeyOpenWindow()
+    {
+        maxOpenWindow = 2;
+        obeyOpenWindow = false;
+        open(LONG_TIMEOUT, LONG_TIMEOUT, 1);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+        refresh("A");
+        assertEquals(asList("REQUEST C"), providerReceived());
+    }
+
+    @Test
+    public void noMaxOpenWindowByDefault()
+    {
+        open(LONG_TIMEOUT);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B", "REQUEST C", "REQUEST D"), providerReceived());
+    }
+
+    @Test
+    public void requestTimeoutReleasesMaxOpenWindow()
+    {
+        maxOpenWindow = 2;
+        open(2000);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+
+        run(1700);
+        List<String> received = providerReceived();
+        assertEquals(asList("CLOSE A", "CLOSE B"), startingWith("CLOSE", sorted(new ArrayList<>(received))));
+        assertEquals(asList("REQUEST C", "REQUEST D"), startingWith("REQUEST", received));
+        refresh("C");
+        refresh("D");
+        assertEquals(asList("REQUEST A", "REQUEST B"), sorted(providerReceived()));
+    }
+
+    @Test
+    public void closedRequestUsesMaxOpenWindowUntilItIsAnswered()
+    {
+        maxOpenWindow = 2;
+        open(LONG_TIMEOUT);
+        requestFourItems();
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+
+        close(7);
+        close(5);
+        assertEquals(NOTHING, providerReceived());
+        assertEquals(2, service().numOutstandingRequests());
+        refresh("A");
+        assertEquals(asList("CLOSE A", "REQUEST D"), providerReceived());
+        assertEquals(2, service().numOutstandingRequests());
+    }
+
+    @Test
+    public void closedRequestReleasesMaxOpenWindowAfterTimeout()
+    {
+        maxOpenWindow = 1;
+        open(1000);
+        request(5, "A");
+        request(6, "B");
+        close(5);
+        assertEquals(asList("REQUEST A"), providerReceived());
+
+        run(800);
+        assertEquals(asList("CLOSE A", "REQUEST B"), sorted(providerReceived()));
+    }
+
+    @Test
+    public void recoveredRequestsObeyMaxOpenWindow()
+    {
+        maxOpenWindow = 2;
+        openThreeItemsWithMaxOpenWindow();
+        serviceStatus(StreamStates.CLOSED_RECOVER);
+        assertEquals(asList("STATUS 5", "STATUS 6", "STATUS 7"), consumerReceived());
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+        refresh("A");
+        assertEquals(asList("REQUEST C"), providerReceived());
+    }
+
+    @Test
+    public void maxOpenWindowDoesNotLimitDictionaryRequests()
+    {
+        maxOpenWindow = 1;
+        open(LONG_TIMEOUT);
+        request(5, "A");
+        request(6, "B");
+        dictionary(7, "RWFFld");
+        assertEquals(asList("REQUEST A", "REQUEST RWFFld"), providerReceived());
+    }
+
+    @Test
+    public void maxOpenWindowIsCopiedAndCleared()
+    {
+        ConsumerWatchlistOptions options = new ConsumerWatchlistOptions();
+        assertEquals(0, options.maxOpenWindow());
+        options.maxOpenWindow(2);
+        ConsumerWatchlistOptions copy = new ConsumerWatchlistOptions();
+        copy.copy(options);
+        assertEquals(2, copy.maxOpenWindow());
+        copy.clear();
+        assertEquals(0, copy.maxOpenWindow());
+    }
+
     /* ---------- Status of the service and of item groups ---------- */
 
     @Test
@@ -694,6 +850,8 @@ public class ReactorWatchlistItemRequestJunit
         consumerRole.watchlistOptions().channelOpenCallback(consumer);
         consumerRole.watchlistOptions().requestTimeout(requestTimeout);
         consumerRole.watchlistOptions().postAckTimeout(postAckTimeout);
+        consumerRole.watchlistOptions().obeyOpenWindow(obeyOpenWindow);
+        consumerRole.watchlistOptions().maxOpenWindow(maxOpenWindow);
 
         providerReactor = new TestReactor();
         provider = new Provider(providerReactor);
@@ -752,6 +910,29 @@ public class ReactorWatchlistItemRequestJunit
         assertEquals(asList("REFRESH 5", "REFRESH 6", "REFRESH 7"), consumerReceived());
     }
 
+    /* Opens the items A, B and C while only two requests may be outstanding. */
+    private void openThreeItemsWithMaxOpenWindow()
+    {
+        open(LONG_TIMEOUT);
+        request(5, "A");
+        request(6, "B");
+        request(7, "C");
+        assertEquals(asList("REQUEST A", "REQUEST B"), providerReceived());
+        refresh("A");
+        refresh("B");
+        refresh("C");
+        assertEquals(asList("REQUEST C"), providerReceived());
+        assertEquals(asList("REFRESH 5", "REFRESH 6", "REFRESH 7"), consumerReceived());
+    }
+
+    private void requestFourItems()
+    {
+        request(5, "A");
+        request(6, "B");
+        request(7, "C");
+        request(8, "D");
+    }
+
     private void request(int streamId, String item, int... view)
     {
         request(streamId, item, true, 1, view);
@@ -783,6 +964,24 @@ public class ReactorWatchlistItemRequestJunit
             msg.applyHasView();
             encodeView(msg, view);
         }
+
+        ReactorSubmitOptions submitOptions = ReactorFactory.createReactorSubmitOptions();
+        submitOptions.serviceName(serviceName);
+        submit(consumer, msg, submitOptions);
+    }
+
+    private void dictionary(int streamId, String name)
+    {
+        RequestMsg msg = (RequestMsg)CodecFactory.createMsg();
+        msg.msgClass(MsgClasses.REQUEST);
+        msg.streamId(streamId);
+        msg.domainType(DomainTypes.DICTIONARY);
+        msg.containerType(DataTypes.NO_DATA);
+        msg.applyStreaming();
+        msg.msgKey().applyHasName();
+        msg.msgKey().name().data(name);
+        msg.msgKey().applyHasFilter();
+        msg.msgKey().filter(Dictionary.VerbosityValues.NORMAL);
 
         ReactorSubmitOptions submitOptions = ReactorFactory.createReactorSubmitOptions();
         submitOptions.serviceName(serviceName);
@@ -1004,7 +1203,7 @@ public class ReactorWatchlistItemRequestJunit
             providerReactor.dispatch(-1, 20);
             for (TestReactorEvent event = providerReactor.pollEvent(); event != null; event = providerReactor.pollEvent())
             {
-                if (event.type() == TestReactorEventTypes.MSG)
+                if (event.type() == TestReactorEventTypes.MSG || event.type() == TestReactorEventTypes.DICTIONARY_MSG)
                     providerReceived(((ReactorMsgEvent)event.reactorEvent()).msg());
             }
         }

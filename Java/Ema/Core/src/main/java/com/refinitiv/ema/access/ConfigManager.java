@@ -140,6 +140,9 @@ class ConfigManager
 	public static final int UpdateTypeFilter = 64;
 	public static final int NegativeUpdateTypeFilter = 65;
 
+	// Luxonit extension. Not the next number, because a new LSEG release may use that one.
+	public static final int MaxOpenWindow = 99;
+
 	public static final int ClientSessionCountHint = 61;
 
 	public static final int ItemInfoPoolLimit = 62;
@@ -390,6 +393,7 @@ class ConfigManager
 		ConsumerTagDict.add( "LoginRequestTimeOut",LoginRequestTimeOut );
 		ConsumerTagDict.add( "MaxDispatchCountApiThread",MaxDispatchCountApiThread );
 		ConsumerTagDict.add( "MaxDispatchCountUserThread",MaxDispatchCountUserThread );
+		ConsumerTagDict.add( "MaxOpenWindow",MaxOpenWindow );
 		ConsumerTagDict.add( "MaxOutstandingPosts",MaxOutstandingPosts );
 		ConsumerTagDict.add( "ObeyOpenWindow",ObeyOpenWindow );
 		ConsumerTagDict.add( "PostAckTimeout",PostAckTimeout );
@@ -931,6 +935,7 @@ class ConfigManager
 		"LoginRequestTimeOut",
 		"MaxDispatchCountApiThread",
 		"MaxDispatchCountUserThread",
+		"MaxOpenWindow",
 		"MaxOutstandingPosts",
 		"MergeSourceDirectoryStreams",
 		"MsgKeyInUpdates",

@@ -403,6 +403,13 @@ class OmmConsumerImpl extends OmmBaseImpl<OmmConsumerClient> implements OmmConsu
 					_activeConfig.obeyOpenWindow = value > maxInt ? maxInt : value;
 			}
 
+			if ((ce = attributes.getPrimitiveValue(ConfigManager.MaxOpenWindow)) != null)
+			{
+				value = ce.intLongValue();
+				if (value >= 0)
+					_activeConfig.maxOpenWindow = value;
+			}
+
 			if ((ce = attributes.getPrimitiveValue(ConfigManager.PostAckTimeout)) != null)
 			{
 				value = ce.intLongValue();
