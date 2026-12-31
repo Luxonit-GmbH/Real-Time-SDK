@@ -4,6 +4,9 @@ Luxonit builds and publishes the Java edition in `Java/`. The C/C++ edition come
 `master` is an upstream release plus the Luxonit commits. Read [the workflow README](.github/workflows/README.MD) before
 you change a workflow, make a release or take over a new upstream release.
 
+`release-1.1` is the maintenance branch for the versions 1.1.x. It is 2.4.1.L2 with fixes for the item requests of the ETA
+Java watchlist and the setting `MaxOpenWindow`. These changes are not on `master` yet.
+
 This repository is public. Keep internal information, credentials and customer data out of files, commits and pull requests.
 
 ## Build and test
@@ -29,6 +32,13 @@ Run Gradle in `Java/`, on Windows with `gradlew.bat`. The CI uses JDK 21, the cl
   them, and keep the line endings of each file. Upstream uses both LF and CRLF.
 - The Java packages stay `com.refinitiv`. Only the Maven group ids and artifact ids differ from upstream.
 - A changed SDK behaviour needs a test that fails without the change.
+
+## Known problems, not fixed
+
+- If an application closes the connection in its callback for the status "Request timeout", `dispatch` throws a
+  `NullPointerException` in `WlItemHandler.requestTimeout()`, because `Watchlist.close()` has already removed the reactor.
+  This is an upstream problem, tested with 2.4.0.G1, 2.4.1.L1 and 2.4.1.L2. When you fix it, also clear
+  `_requestTimeoutList` in `WlItemHandler.clear()`, otherwise a request can get into the next connection.
 
 ## Git and GitHub
 
